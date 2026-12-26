@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Performance</title>
+  <link rel="stylesheet" href="performance.css">
+</head>
+<body>
+  <main>
+    <h1>Performance</h1>
+    <section class="cards" aria-label="System usage">
+      <article class="card"><h2>CPU</h2><strong id="cpu">—</strong><canvas id="spark" aria-label="CPU history"></canvas><p id="cpu-name">Loading…</p></article>
+      <article class="card"><h2>RAM</h2><strong id="ram">—</strong><div class="track"><i id="ram-bar"></i></div><p>Memory usage</p></article>
+      <article class="card"><h2>GPU</h2><strong id="gpu">—</strong><div class="track"><i id="gpu-bar"></i></div><p id="gpu-name">Loading…</p><p id="vram"></p></article>
+      <article class="card"><h2>Disk</h2><strong id="disk">—</strong><div class="track"><i id="disk-bar"></i></div><p id="disk-name">System drive</p></article>
+    </section>
+    <section class="details">
+      <article class="card chart-card">
+        <h2>Live graph</h2>
+        <p><span class="cpu-key">● CPU</span> &nbsp; <span class="ram-key">● RAM</span></p>
+        <canvas id="live" aria-label="Live CPU and RAM usage"></canvas>
+      </article>
+      <article class="card processes"><h2>Top processes</h2><div id="process-list">Loading…</div></article>
+    </section>
+    <article class="card uptime"><h2>Uptime</h2><strong id="uptime">—</strong></article>
+  </main>
+  <script src="performance.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+out/
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+*.pdb
+app-dock.exe
+Tor/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

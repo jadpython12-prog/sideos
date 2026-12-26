@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Files</title>
+  <link rel="stylesheet" href="files.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Files</h1>
+      <input id="search" type="search" placeholder="Search files..." aria-label="Search files">
+    </header>
+    <nav id="shortcuts" aria-label="File collections">
+      <button data-view="Recent">Recent</button>
+      <button data-view="Downloads">Downloads</button>
+      <button data-view="Biggest Files">Biggest Files</button>
+      <button data-view="Pinned">Pinned</button>
+      <button data-view="Tree" class="selected">All files</button>
+    </nav>
+    <section class="sort">
+      <label>Sort by <select id="sort"><option>Name</option><option>Date</option><option>Size</option><option>Type</option></select></label>
+      <select id="order" aria-label="Sort order"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+    </section>
+    <div class="columns"><span>Name</span><span>Size</span><span>Date</span></div>
+    <div id="tree" role="tree" aria-label="Files"></div>
+    <p id="status" role="status"></p>
+  </main>
+  <div id="menu" hidden>
+    <button data-action="open">Open</button>
+    <button data-action="copy">Copy</button>
+    <button data-action="paste">Paste into folder</button>
+    <button data-action="rename">Rename</button>
+    <button data-action="delete">Delete</button>
+    <hr>
+    <button data-action="folder">New Folder</button>
+    <button data-action="txt">New .txt</button>
+    <button data-action="md">New .md</button>
+  </div>
+  <dialog id="name-dialog">
+    <form id="name-form">
+      <label id="name-label" for="name">Name</label>
+      <input id="name" required>
+      <div><button id="cancel" type="button">Cancel</button><button type="submit">Save</button></div>
+    </form>
+  </dialog>
+  <script src="files.js"></script>
+</body>
+</html>

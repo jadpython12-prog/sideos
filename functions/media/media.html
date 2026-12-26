@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media</title>
+  <link rel="stylesheet" href="media.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Media</h1>
+      <nav aria-label="Media filters">
+        <button data-filter="All" class="selected">All</button>
+        <button data-filter="Images">Images</button>
+        <button data-filter="Videos">Videos</button>
+      </nav>
+      <input id="media-search" type="search" placeholder="Search media..." aria-label="Search media">
+      <label>Sort by
+        <select id="sort"><option value="date">Date</option><option value="name">Name</option><option value="size">Size</option></select>
+      </label>
+    </header>
+    <section id="gallery" aria-label="Media gallery"></section>
+    <p id="status" role="status">Open Media to load your gallery.</p>
+    <section id="preview" hidden>
+      <button id="close-preview">Close preview</button>
+      <div id="preview-content"></div>
+    </section>
+  </main>
+  <div id="menu" hidden>
+    <button data-action="open">Open in Windows</button>
+    <button data-action="copy">Copy</button>
+    <button data-action="location">Open file location</button>
+    <button data-action="delete">Delete to Recycle Bin</button>
+  </div>
+  <script src="media.js"></script>
+</body>
+</html>
+

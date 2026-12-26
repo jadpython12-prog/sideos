@@ -1,0 +1,198 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #17181c;
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.workspace-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #34353c;
+}
+
+.workspace-toolbar button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #303138;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.workspace-toolbar button:hover {
+  background: #41424b;
+}
+
+.workspace-search {
+  margin-left: auto;
+  width: auto;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #45464f;
+  border-radius: 8px;
+  background: #222329;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+}
+
+.workspace-search::placeholder {
+  color: #aaaab2;
+}
+
+.workspace-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+}
+
+.workspace-item {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #222329;
+  color: #fff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.workspace-item:hover, .workspace-item.selected {
+  background: #303138;
+}
+
+.workspace-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#rename-dialog {
+  border: 1px solid #45464f;
+  border-radius: 12px;
+  padding: 20px;
+  background: #222329;
+  color: #fff;
+}
+
+#rename-form {
+  display: grid;
+  gap: 12px;
+}
+
+#new-name {
+  padding: 9px;
+  border: 1px solid #45464f;
+  border-radius: 6px;
+  background: #17181c;
+  color: #fff;
+  font: inherit;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialog-actions button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #303138;
+  color: #fff;
+  cursor: pointer;
+}
+
+.workspace-content {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.workspace-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #34353c;
+  text-align: center;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.workspace-item.selected {
+  border-color: #9c9eac;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  color: #e4e5eb;
+}
+
+.card-icon svg {
+  width: min(45%, 96px);
+  height: auto;
+}
+
+.card-name {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-meta {
+  margin-top: 4px;
+  color: #aaaab2;
+  font-size: 12px;
+}
+
+
+.workspace-empty {
+  grid-column: 1 / -1;
+  margin: 24px 0;
+  color: #aaaab2;
+  text-align: center;
+}
+
+#workspace-error {
+  margin: 12px 20px;
+  color: #ffb4ab;
+}
+
+/* Keep scrolling available while hiding scrollbar tracks and thumbs. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.workspace-toolbar button { flex-shrink: 0; white-space: nowrap; }
+
+
+

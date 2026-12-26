@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workspaces</title>
+  <link rel="stylesheet" href="workspace.css">
+</head>
+<body>
+  <header class="workspace-toolbar" aria-label="Workspace actions">
+    <button type="button" id="upload-file">Pin file</button>
+    <button type="button" id="upload-folder">Pin folder</button>
+    <button type="button" id="delete-item" disabled>Remove</button>
+    <button type="button" id="rename-item" disabled>Rename</button>
+    <input class="workspace-search" type="search" placeholder="Search..." aria-label="Search workspace">
+  </header>
+    <input type="file" id="file-picker" multiple hidden>
+  <input type="file" id="folder-picker" webkitdirectory multiple hidden>
+  <p id="workspace-error" role="alert" hidden></p>
+  <main class="workspace-content" aria-label="Workspace"></main>
+  <dialog id="rename-dialog">
+    <form method="dialog" id="rename-form">
+      <label for="new-name">New name</label>
+      <input id="new-name" required>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-rename">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="workspace.js" defer></script>
+</body>
+</html>
+
+
+
+
+

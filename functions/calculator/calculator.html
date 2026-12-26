@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculator</title>
+  <link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+  <main>
+    <h1>Calculator</h1>
+    <nav aria-label="Calculator mode">
+      <button id="basic-tab" class="selected">Calculator</button>
+      <button id="convert-tab">Converter</button>
+    </nav>
+    <section id="basic" class="panel">
+      <div id="history" aria-live="polite"></div>
+      <output id="display" aria-live="polite">0</output>
+      <div id="keys">
+        <button class="memory" data-key="mc">MC</button><button class="memory" data-key="mr">MR</button><button class="memory" data-key="m+">M+</button><button class="memory" data-key="m-">M−</button><button class="clear" data-key="clear">AC</button>
+        <button class="operator" data-key="(">(</button><button class="operator" data-key=")">)</button><button class="operator" data-key="%">%</button><button class="operator" data-key="back" aria-label="Backspace">⌫</button><button class="operator" data-key="/">÷</button>
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button class="operator" data-key="sqrt">√</button><button class="operator" data-key="*">×</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="operator" data-key="square">x²</button><button class="operator" data-key="-">−</button>
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="operator" data-key="sign">±</button><button class="operator" data-key="+">+</button>
+        <button data-key="0">0</button><button data-key=".">.</button><button class="operator" data-key="pi">π</button><button class="operator" data-key="inverse">1/x</button><button class="equals" data-key="=">=</button>
+      </div>
+    </section>
+    <section id="converter" class="panel" hidden>
+      <label>Measurement <select id="category"></select></label>
+      <label>From <select id="from"></select></label>
+      <input id="amount" type="number" step="any" value="1" aria-label="Amount">
+      <button id="swap">⇅ Swap units</button>
+      <label>To <select id="to"></select></label>
+      <output id="result" aria-live="polite"></output>
+      <p id="rate-note"></p>
+    </section>
+  </main>
+  <script src="calculator.js"></script>
+</body>
+</html>

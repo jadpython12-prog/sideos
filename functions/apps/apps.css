@@ -1,0 +1,42 @@
+* { box-sizing: border-box; scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+body { margin: 0; background: #17181c; color: white; font: 15px "Segoe UI", sans-serif; }
+main { padding: 22px; }
+#store:not([hidden]) { position: fixed; inset: 0; overflow: auto; padding: 22px; background: #17181c; z-index: 5; }
+#store-search { display: flex; gap: 8px; margin: 18px 0; }
+#catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.catalog-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; }
+.catalog-card img { width: 100%; aspect-ratio: 460 / 215; object-fit: cover; background: #24252b; }
+.catalog-card strong { padding: 10px 12px; }
+.catalog-link { padding: 0 12px 12px; color: #82c9ff; font-size: 13px; }
+header, nav, .sort { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+header { margin-bottom: 20px; }
+.store-menu { position: relative; }
+.store-menu summary { list-style: none; cursor: pointer; background: #303138; border-radius: 9px; padding: 10px 13px; }
+.store-menu div { position: absolute; right: 0; z-index: 4; min-width: 210px; padding: 6px; background: #222329; border: 1px solid #45464f; border-radius: 9px; }
+.store-menu button { display: block; width: 100%; text-align: left; background: transparent; }
+h1 { margin: 0 12px 0 0; font-size: 26px; }
+.dock { background: #222329; border: 1px solid #35363e; border-radius: 12px; padding: 14px; margin-bottom: 18px; }
+.dock h2 { font-size: 17px; margin: 0 0 10px; }
+#dock-list { color: #aaaab2; display: grid; gap: 8px; }
+.dock-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dock-row strong { margin-right: auto; color: white; }
+.dock-row button { padding: 7px 10px; }
+.dock-row button:last-child:hover { background: #9c3434; }
+input, button, select { font: inherit; color: white; background: #303138; border: 0; border-radius: 9px; padding: 10px 13px; }
+input { flex: 1; min-width: 130px; background: #24252b; }
+button, select { cursor: pointer; }
+button:hover, button.selected { background: #41424b; }
+.sort { margin: 18px 0; color: #aaaab2; }
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.card { min-width: 0; min-height: 150px; padding: 18px 12px; border-radius: 12px; background: #24252b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid #35363e; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.card:hover, .card:focus-visible { background: #303138; border-color: #53545e; }
+.card:active { transform: scale(.98); }
+.art { width: 76px; height: 76px; display: grid; place-items: center; position: relative; }
+.card svg, .app-icon { width: 60px; height: 60px; object-fit: contain; color: #ddd; }
+.play { position: absolute; inset: 0; margin: auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; padding-left: 3px; background: #22c55e; color: #092512; font-size: 22px; opacity: 0; transform: scale(.8); transition: opacity .2s ease, transform .2s ease; }
+.card:hover .play, .card:focus-visible .play { opacity: 1; transform: scale(1); }
+.art > svg, .art > img { transition: opacity .2s ease; }
+.card:hover .art > svg, .card:hover .art > img, .card:focus-visible .art > svg, .card:focus-visible .art > img { opacity: .25; }
+.card strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card small, #status { color: #aaaab2; }

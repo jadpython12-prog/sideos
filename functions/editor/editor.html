@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="editor-toolbar">
+    <button id="save-as" type="button">Save As</button>
+    <button id="save" type="button">Save</button>
+    <button id="open" type="button">Open</button>
+    <button id="replace" type="button">Replace</button>
+    <input id="find" type="search" placeholder="Search..." aria-label="Search text">
+    <button id="find-next" type="button">Find next</button>
+  </header>
+  <textarea id="editor" aria-label="Text editor" spellcheck="false" placeholder="Start typing..."></textarea>
+  <input id="open-file" type="file" hidden>
+  <dialog id="save-dialog">
+    <form id="save-form">
+      <label for="filename">File name</label>
+      <input id="filename" required value="untitled.txt">
+      <div class="actions">
+        <button type="button" class="cancel">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="replace-dialog">
+    <form id="replace-form">
+      <label for="find-text">Find</label>
+      <input id="find-text" required>
+      <label for="replace-text">Replace with</label>
+      <input id="replace-text">
+      <div class="actions">
+        <button type="button" class="cancel">Cancel</button>
+        <button type="submit">Replace all</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="editor.js" defer></script>
+</body>
+</html>

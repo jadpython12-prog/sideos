@@ -1,0 +1,40 @@
+{
+  "name": "sideos",
+  "version": "0.1.0",
+  "description": "A desktop OS-style interface built with Electron.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "bundle": "electron-builder --dir",
+    "dist": "electron-builder --win nsis",
+    "check": "node --check main.js && node --check preload.js && node --check sidebar.js && node --check workspace-host.js && node --check editor-save-host.js && node --check browser-view.js && node --check browser-host.js && node --check browser-menu.js && node --check functions/workspace/workspace.js && node --check functions/editor/editor.js"
+  },
+  "keywords": [],
+  "license": "GPL-3.0-only",
+  "type": "commonjs",
+  "build": {
+    "appId": "org.sideos.desktop",
+    "productName": "SideOS",
+    "electronDist": "node_modules/electron/dist",
+    "asar": true,
+    "npmRebuild": false,
+    "asarUnpack": ["app-dock.exe", "node_modules/node-pty/**"],
+    "files": ["**/*", "!Tor/**", "!dist/**", "!build/**", "!out/**"],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "node-pty": "^1.1.0"
+  }
+}

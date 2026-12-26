@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apps</title>
+  <link rel="stylesheet" href="apps.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Apps</h1>
+      <input id="search" type="search" placeholder="Search apps or Steam games..." aria-label="Search apps or Steam games">
+      <button id="search-store" hidden>Search Steam</button>
+      <button id="refresh">Refresh</button>
+      <button id="add">+ Add app</button>
+      <button id="open-store">App Store</button>
+    </header>
+    <section class="dock" aria-label="Running apps">
+      <h2>App Dock</h2>
+      <div id="dock-list">No running apps.</div>
+    </section>
+    <nav id="categories" aria-label="App categories">
+      <button class="selected" data-category="All">All</button>
+      <button data-category="Steam Games">Steam Games</button>
+      <button data-category="UE Games">UE Games</button>
+      <button data-category="Productive">Productive</button>
+      <button data-category="Creative">Creative</button>
+      <button data-category="Chatting">Chatting</button>
+      <button data-category="Other">Other</button>
+    </nav>
+    <section class="sort">
+      <label>Sort by <select id="sort"><option value="name">Name</option><option value="size">Size</option><option value="date">Newest</option><option value="category">Category</option></select></label>
+      <select id="order" aria-label="Sort order"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+    </section>
+    <section id="grid" aria-label="Applications"></section>
+    <p id="status" role="status"></p>
+  </main>
+  <section id="store" hidden>
+    <header>
+      <button id="close-store">← Apps</button>
+      <h1>App Store</h1>
+    </header>
+    <nav id="sources">
+      <button data-source="steam" class="selected">Steam</button>
+      <button data-source="epic">Epic Games</button>
+      <button data-source="ubisoft">Ubisoft</button>
+    </nav>
+    <form id="store-search"><input id="catalog-query" type="search" aria-label="Search Steam games" placeholder="Search Steam games, e.g. Geometry Dash"><button>Search</button></form>
+    <h2 id="store-heading">Featured games</h2>
+    <div id="catalog"></div>
+    <p id="catalog-status" role="status"></p>
+    <button id="steam-search-page" hidden>Open search on Steam ↗</button>
+    <button id="open-source" hidden>Browse store</button>
+  </section>
+  <script src="apps.js"></script>
+</body>
+</html>

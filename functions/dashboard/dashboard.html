@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div class="shield-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <h1>Security</h1>
+      <p>Your PC is protected</p>
+    </header>
+
+    <section class="status-card" aria-label="Protection status">
+      <div class="status-heading">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <span class="eyebrow">Status</span>
+          <h2>Protected</h2>
+        </div>
+      </div>
+      <div class="status-details">
+        <div><span class="eyebrow">Last check</span><strong>Today</strong></div>
+        <div><span class="eyebrow">Issues</span><strong>0</strong></div>
+      </div>
+    </section>
+
+    <section class="actions" aria-label="Security actions">
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <h2>Full Check</h2>
+        <p id="full-scan-status" role="status" aria-live="polite">Check everything</p>
+        <button type="button" id="full-scan-button">Start</button>
+      </article>
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <path d="m9 14 2 2 4-4"/>
+          </svg>
+        </span>
+        <h2>Check Files</h2>
+        <p id="target-scan-status" role="status" aria-live="polite">Pick a file or folder</p>
+        <button type="button" id="target-scan-button">Choose</button>
+      </article>
+      <article class="action-card">
+        <span class="action-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6M8 13h8M8 17h5"/>
+          </svg>
+        </span>
+        <h2>Open Settings</h2>
+        <p>Windows Security</p>
+        <button type="button" id="open-settings">Open</button>
+      </article>
+    </section>
+
+    <section class="activity" aria-label="Recent scans">
+      <h2>Recent scans</h2>
+      <p id="scan-history-empty">No scans yet.</p>
+      <div id="scan-history" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="dashboard.js"></script>
+</body>
+</html>

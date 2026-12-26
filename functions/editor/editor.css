@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #17181c;
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #34353c;
+}
+button, input {
+  font: inherit;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: #303138;
+}
+button { cursor: pointer; transition: background 0.2s ease; }
+button:hover { background: #41424b; }
+input { background: #222329; border: 1px solid #45464f; }
+#find { margin-left: auto; }
+#editor {
+  flex: 1;
+  width: 100%;
+  min-height: 60vh;
+  resize: none;
+  border: 0;
+  padding: 20px;
+  background: transparent;
+  color: #fff;
+  font: 16px/1.6 Consolas, monospace;
+}
+dialog {
+  border: 1px solid #45464f;
+  border-radius: 12px;
+  padding: 20px;
+  background: #222329;
+  color: #fff;
+}
+dialog form { display: grid; gap: 12px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Keep scrolling available while hiding scrollbar tracks and thumbs. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.editor-toolbar {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.editor-toolbar button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.editor-toolbar #find {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  margin-left: 0;
+}
