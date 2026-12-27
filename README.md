@@ -1,35 +1,32 @@
 # SideOS
 
-SideOS is a free, open-source desktop workspace that brings your everyday computer tools together.
+SideOS is a free, open-source Windows workspace that lives in your system tray. Press **Alt + Q** to slide it in from the left and access your everyday tools.
 
-## Install SideOS
+[Website](https://jadpython12-prog.github.io/sideos-web/) · [Downloads](https://github.com/jadpython12-prog/sideos/releases/latest) · [Feedback](https://github.com/jadpython12-prog/sideos/issues)
 
-1. Download **SideOS Setup** from the [latest release](../../releases/latest).
-2. Open the installer.
-3. Launch SideOS from the Start menu.
+## Using SideOS
 
-No Node.js, Python, or .NET SDK installation is needed for normal use.
+- **Alt + Q** shows or hides the sidebar.
+- Select a tab to expand the main panel across the available screen.
+- **Collapse** or **Esc** closes the main panel. Press **Esc** again to hide SideOS.
+- **Hide** sends SideOS back to the tray. Use the tray menu to quit completely.
 
 ## Features
 
-- Browser with tabs
-- App launcher and App Dock
-- Pinned workspaces
-- Files and media browsing
-- Text editor and terminal
-- Performance dashboard
-- Calculator and unit converter
+- Pin files and folders in Workspaces
+- Launch apps and browse files and media
+- Browse web pages in tabs
+- Open Text Editor, Terminal, Virtual OS, Performance, Calculator and Windows Settings from the collapsible Tools group
+- Slide-in panel with a dimmed desktop background
 
-## Develop SideOS
+## Run from source
 
-For contributors who want to run the source code, install Node.js and npm, then run
+Install Node.js and npm, then run
 
 ```sh
 npm ci
 npm start
 ```
-
-### Build a Windows installer
 
 On Windows, compile the App Dock helper if `app-dock.exe` is missing.
 
@@ -38,7 +35,7 @@ On Windows, compile the App Dock helper if `app-dock.exe` is missing.
 npm run dist
 ```
 
-The installer is written to `dist/`. Use `npm run bundle` for an unpacked build.
+The Windows installer is written to `dist/`. The latest published installer, when available, is linked above.
 
 ## License
 

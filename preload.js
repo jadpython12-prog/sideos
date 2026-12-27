@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('sideos', {
     choose: () => ipcRenderer.invoke('vm:choose'),
     launch: () => ipcRenderer.invoke('vm:launch')
   },
+  onCollapse: callback => ipcRenderer.on('window:collapse', () => callback()),
+  setExpanded: value => ipcRenderer.invoke('window:set-expanded', value),
   toggleFullscreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),
   onFullscreen: callback => ipcRenderer.on('window:fullscreen', (_event, state) => callback(state)),
   currencyRate: (base, quote) => ipcRenderer.invoke('currency:rate', base, quote),
@@ -66,6 +68,7 @@ contextBridge.exposeInMainWorld('sideos', {
     rename: (id, name) => ipcRenderer.invoke('pins:rename', id, name),
     open: id => ipcRenderer.invoke('pins:open', id)
   },
+  hidePanel: () => ipcRenderer.invoke('window:hide-panel'),
   quit: () => ipcRenderer.invoke('app:quit'),
   saveText: data => ipcRenderer.invoke('editor:save', data)
 });

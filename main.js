@@ -6,6 +6,101 @@ const securityScanner = require('./security-scanner');
 const browser = require('./browser-view');
 
 let mainWindow;
+let tray;
+let quitting = false;
+app.setName('SideOSv2');
+const v2Data = path.join(app.getPath('appData'), 'SideOSv2');
+require('node:fs').mkdirSync(v2Data, { recursive: true });
+app.setPath('userData', v2Data);
+
+let dimWindow;
+function getDimWindow() {
+  if (dimWindow && !dimWindow.isDestroyed()) return dimWindow;
+  const area = require('electron').screen.getPrimaryDisplay().workArea;
+  dimWindow = new BrowserWindow({
+    ...area, show: false, frame: false, transparent: true,
+    backgroundColor: '#00000000', focusable: false, skipTaskbar: true,
+    resizable: false, movable: false, alwaysOnTop: true,
+    webPreferences: { sandbox: true }
+  });
+  dimWindow.setIgnoreMouseEvents(true);
+  dimWindow.loadURL('data:text/html,<html><body style="margin:0;background:rgba(0,0,0,0.42)"></body></html>');
+  dimWindow.on('closed', () => { dimWindow = null; });
+  return dimWindow;
+}
+
+let slideTimer;
+let opening = false;
+let slideHome;
+let expanded = false;
+function panelBounds() {
+  const area = require("electron").screen.getPrimaryDisplay().workArea;
+  return { x: area.x, y: area.y, width: expanded ? area.width : Math.min(240, area.width), height: area.height };
+}
+
+function animatePanel(open) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  clearInterval(slideTimer);
+  opening = open;
+  if (open && !mainWindow.isVisible()) {
+    const area = require('electron').screen.getPrimaryDisplay().workArea;
+    slideHome = panelBounds();
+    mainWindow.setBounds({ ...slideHome, x: slideHome.x - slideHome.width });
+    const dim = getDimWindow();
+    dim.setOpacity(0);
+    dim.showInactive();
+    mainWindow.setAlwaysOnTop(true);
+    mainWindow.show();
+    mainWindow.moveTop();
+    mainWindow.focus();
+  }
+  if (!slideHome) slideHome = mainWindow.getBounds();
+  const home = slideHome;
+  const from = mainWindow.getBounds().x;
+  const to = open ? home.x : home.x - home.width;
+  const began = Date.now();
+  slideTimer = setInterval(() => {
+    if (!mainWindow || mainWindow.isDestroyed()) { clearInterval(slideTimer); return; }
+    const t = Math.min(1, (Date.now() - began) / 170);
+    const eased = 1 - Math.pow(1 - t, 3);
+    mainWindow.setBounds({ ...home, x: Math.round(from + (to - from) * eased) });
+    if (dimWindow && !dimWindow.isDestroyed()) dimWindow.setOpacity(open ? eased : 1 - eased);
+    if (t >= 1) {
+      clearInterval(slideTimer);
+      if (!open) {
+        mainWindow.hide();
+        if (dimWindow && !dimWindow.isDestroyed()) dimWindow.hide();
+      }
+    }
+  }, 16);
+}
+
+function togglePanel() {
+  animatePanel(!opening);
+}
+
+function showPanel() {
+  if (!opening) animatePanel(true);
+  else if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus();
+}
+
+function createTray() {
+  const { Tray, Menu, globalShortcut, dialog } = require('electron');
+  tray = new Tray(path.join(__dirname, 'tray-icon.png'));
+  tray.setToolTip('SideOSv2 — Alt+Q');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Show SideOSv2', click: showPanel },
+    { label: 'Toggle panel', click: togglePanel },
+    { type: 'separator' },
+    { label: 'Quit SideOSv2', click: () => app.quit() }
+  ]));
+  tray.on('click', togglePanel);
+  if (!globalShortcut.register('Alt+Q', togglePanel)) {
+    tray.setToolTip('SideOSv2 — Alt+Q unavailable');
+    dialog.showMessageBox({ type: 'warning', message: 'Alt+Q is already in use.', detail: 'Use the tray icon to open SideOSv2.' });
+  }
+}
+
 let fullscreenBounds = null;
 function setSideosFullscreen(enabled) {
   if (!mainWindow || mainWindow.isDestroyed() || enabled === !!fullscreenBounds) return;
@@ -258,22 +353,32 @@ async function start() {
     return path.basename(editorPath);
   });
 
+  ipcMain.handle('window:hide-panel', () => animatePanel(false));
   ipcMain.handle('app:quit', () => app.quit());
   ipcMain.handle('window:toggle-fullscreen', () => setSideosFullscreen(!fullscreenBounds));
+
+  ipcMain.handle('window:set-expanded', (_event, value) => {
+    expanded = value === true;
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    clearInterval(slideTimer);
+    slideHome = panelBounds();
+    if (fullscreenBounds) { fullscreenBounds = slideHome; return; }
+    mainWindow.setBounds(slideHome);
+  });
 
   const { Menu, screen } = require('electron');
   Menu.setApplicationMenu(null);
   const area = screen.getPrimaryDisplay().workArea;
 
-  const width = Math.min(1200, Math.round(area.width * 0.88));
-  const height = Math.min(850, Math.round(area.height * 0.88));
+  const width = Math.min(240, area.width);
+  const height = area.height;
 
   mainWindow = new BrowserWindow({
-    frame: false, transparent: true, resizable: false, maximizable: false,
+    show: false, frame: false, transparent: true, resizable: false, maximizable: false,
     backgroundColor: "#00000000",
-    width, height, minWidth: 700, minHeight: 450,
-    x: area.x + Math.round((area.width - width) / 2),
-    y: area.y + Math.round((area.height - height) / 2),
+    width, height,
+    x: area.x,
+    y: area.y,
     title: 'SideOS',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -284,13 +389,21 @@ async function start() {
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('before-input-event', (_event, input) => {
-    if (input.type === 'keyDown' && input.key === 'Escape' && fullscreenBounds) setSideosFullscreen(false);
+    if (input.type === 'keyDown' && input.key === 'Escape' && !input.isAutoRepeat) {
+      if (fullscreenBounds) setSideosFullscreen(false);
+      else if (expanded) mainWindow.webContents.send('window:collapse');
+      else animatePanel(false);
+    }
+  });
+  mainWindow.on('close', event => {
+    if (!quitting) { event.preventDefault(); animatePanel(false); }
   });
   await mainWindow.loadFile('index.html');
+  createTray();
 }
 
 app.whenReady().then(start);
-app.on('window-all-closed', () => app.quit());
+app.on('window-all-closed', () => { if (quitting) app.quit(); });
 
 
 
@@ -302,6 +415,11 @@ app.on('window-all-closed', () => app.quit());
 
 
 app.on('before-quit', () => {
+  quitting = true;
+  clearInterval(slideTimer);
+  if (dimWindow && !dimWindow.isDestroyed()) dimWindow.destroy();
+  require('electron').globalShortcut.unregisterAll();
+  if (tray) { tray.destroy(); tray = null; }
   stopTerminal();
   browser.shutdown();
 });

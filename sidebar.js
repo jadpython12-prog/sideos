@@ -1,4 +1,4 @@
-const buttons = document.querySelectorAll('.sidebar button:not(#exit-button):not(#fullscreen-button)');
+const buttons = document.querySelectorAll('.sidebar button:not(#exit-button):not(#back-button):not(#tools-toggle)');
 const appsPanel = document.getElementById('apps-panel');
 const workspacePanel = document.getElementById('workspace-panel');
 const editorPanel = document.getElementById('editor-panel');
@@ -14,7 +14,8 @@ function selectTab(button) {
     item.classList.toggle('selected', item === button);
     item.setAttribute('aria-pressed', String(item === button));
   });
-  document.getElementById('welcome-panel').hidden = !!button;
+  document.getElementById('app-shell').classList.toggle('sidebar-only', !button);
+  window.sideos.setExpanded(!!button).then(() => window.syncBrowserBounds?.());
   const label = button?.textContent.trim() || '';
   if (label !== 'Virtual OS') window.stopVirtualOSSearch?.();
   document.getElementById('virtual-os-panel').hidden = label !== 'Virtual OS';
@@ -47,28 +48,17 @@ window.addEventListener('focus', refreshVisibleLibraries);
 setInterval(() => { if (!document.hidden) refreshVisibleLibraries(); }, 30000);
 
 buttons.forEach(button => button.addEventListener('click', () => selectTab(button.classList.contains('selected') ? null : button)));
-document.querySelectorAll('[data-welcome-tab]').forEach(card => {
-  card.addEventListener('click', () => {
-    const tab = Array.from(buttons).find(button => button.textContent.trim() === card.dataset.welcomeTab);
-    if (tab) selectTab(tab);
-  });
-});
 appsPanel.addEventListener('load', () => {
   if (!appsPanel.hidden) appsPanel.contentWindow.postMessage({ type: 'apps-active' }, '*');
 });
 selectTab(null);
-document.getElementById('exit-button').addEventListener('click', () => window.sideos?.quit());
-const fullscreenButton = document.getElementById('fullscreen-button');
-fullscreenButton.addEventListener('click', () => window.sideos.toggleFullscreen());
-window.sideos.onFullscreen(active => {
-  fullscreenButton.querySelector('span').textContent = active ? 'Exit fullscreen' : 'Toggle fullscreen';
-  document.getElementById('fullscreen-icon').innerHTML = active
-    ? '<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>'
-    : '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>';
-  window.syncBrowserBounds?.();
-});
-
-
+function collapsePanel() {
+  selectTab(null);
+  document.querySelector(".sidebar").focus({ preventScroll: true });
+}
+window.sideos.onCollapse(collapsePanel);
+document.getElementById('back-button').addEventListener('click', collapsePanel);
+document.getElementById('exit-button').addEventListener('click', () => window.sideos.hidePanel());
 terminalPanel.addEventListener('load', () => {
   if (!terminalPanel.hidden) terminalPanel.contentWindow.postMessage({ type: 'terminal-activate' }, '*');
 });
@@ -82,3 +72,11 @@ mediaPanel.addEventListener('load', () => { if (!mediaPanel.hidden) mediaPanel.c
 
 
 
+
+const toolsToggle = document.getElementById('tools-toggle');
+const toolsList = document.getElementById('tools-list');
+function setToolsOpen(open) {
+  toolsList.hidden = !open;
+  toolsToggle.setAttribute('aria-expanded', String(open));
+}
+toolsToggle.addEventListener('click', () => setToolsOpen(toolsList.hidden));

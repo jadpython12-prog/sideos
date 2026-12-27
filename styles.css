@@ -435,3 +435,18 @@ html, body {
 #virtual-os-panel button { background: #303138; color: white; border: 0; border-radius: 9px; padding: 10px 14px; cursor: pointer; }
 #vm-results { display: grid; gap: 6px; margin-top: 12px; }
 #vm-results button { text-align: left; overflow-wrap: anywhere; }
+
+/* Flush against the left edge in tray mode. */
+#app-shell { border-radius: 0 16px 16px 0; clip-path: inset(0 round 0 16px 16px 0); }
+.sidebar { border-radius: 0; }
+
+#app-shell.sidebar-only #content-area { display: none; }
+#app-shell.sidebar-only .sidebar { flex: 0 0 100%; width: 100%; border-right: 0; }
+
+.sidebar:focus { outline: none; }
+
+#tools-list[hidden] { display: none; }
+#tools-list { padding-left: 14px; display: flex; flex-direction: column; gap: 3px; }
+#tools-toggle .tools-chevron { margin-left: auto; width: 15px; height: 15px; transition: transform .2s ease; }
+#tools-toggle[aria-expanded="true"] .tools-chevron { transform: rotate(90deg); }
+#tools-list button { flex-shrink: 0; }
