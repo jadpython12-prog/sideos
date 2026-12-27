@@ -61,6 +61,7 @@ contextBridge.exposeInMainWorld('sideos', {
     openVirusTotal: hash => ipcRenderer.invoke('security:open-virus-total', hash),
     onScanProgress: callback => ipcRenderer.on('security:scan-progress', (_event, progress) => callback(progress))
   },
+  groups: (action, id, value) => ipcRenderer.invoke('groups:action', action, id, value),
   pins: {
     list: () => ipcRenderer.invoke('pins:list'),
     choose: kind => ipcRenderer.invoke('pins:choose', kind),

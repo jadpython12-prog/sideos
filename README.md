@@ -14,6 +14,7 @@ SideOS is a free, open-source Windows workspace that lives in your system tray. 
 ## Features
 
 - Pin files and folders in Workspaces
+- Organize workspace pins into named groups
 - Launch apps and browse files and media
 - Browse web pages in tabs
 - Open Text Editor, Terminal, Virtual OS, Performance, Calculator and Windows Settings from the collapsible Tools group

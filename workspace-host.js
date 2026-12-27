@@ -3,6 +3,7 @@ window.addEventListener('message', async event => {
   if (!panel || event.source !== panel.contentWindow || event.data?.type !== 'workspace-request') return;
   const { requestId, action, args = [] } = event.data;
   const actions = {
+    groups: () => window.sideos.groups(...args),
     list: () => window.sideos.pins.list(),
     choose: () => window.sideos.pins.choose(args[0]),
     remove: () => window.sideos.pins.remove(args[0]),

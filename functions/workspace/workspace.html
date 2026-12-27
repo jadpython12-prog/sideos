@@ -8,6 +8,7 @@
 </head>
 <body>
   <header class="workspace-toolbar" aria-label="Workspace actions">
+    <button type="button" id="create-group">Create group</button>
     <button type="button" id="upload-file">Pin file</button>
     <button type="button" id="upload-folder">Pin folder</button>
     <button type="button" id="delete-item" disabled>Remove</button>
@@ -17,6 +18,7 @@
     <input type="file" id="file-picker" multiple hidden>
   <input type="file" id="folder-picker" webkitdirectory multiple hidden>
   <p id="workspace-error" role="alert" hidden></p>
+  <div class="group-header" hidden><button type="button" id="group-back">← Workspaces</button><h2 id="group-title"></h2></div>
   <main class="workspace-content" aria-label="Workspace"></main>
   <dialog id="rename-dialog">
     <form method="dialog" id="rename-form">

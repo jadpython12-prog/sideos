@@ -116,6 +116,9 @@ function setSideosFullscreen(enabled) {
   mainWindow.webContents.send('window:fullscreen', !!fullscreenBounds);
 }
 let pins = [];
+let groups = [];
+let groupsFile;
+async function saveGroups() { await fs.writeFile(groupsFile, JSON.stringify(groups, null, 2), "utf8"); }
 let pinsFile;
 let editorPath;
 let securityScansFile;
@@ -136,6 +139,14 @@ const { registerTerminal, stopTerminal } = require('./terminal-session');
 async function start() {
   await fs.mkdir(app.getPath('userData'), { recursive: true });
   pinsFile = path.join(app.getPath('userData'), 'workspace-pins.json');
+  groupsFile = path.join(app.getPath('userData'), 'workspace-groups.json');
+  try {
+    groups = JSON.parse(await fs.readFile(groupsFile, 'utf8'));
+    if (!Array.isArray(groups)) groups = [];
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error('Could not read workspace groups:', error);
+    groups = [];
+  }
   securityScansFile = path.join(app.getPath('userData'), 'security-scans.json');
   try {
     pins = JSON.parse(await fs.readFile(pinsFile, 'utf8'));
@@ -301,6 +312,52 @@ async function start() {
     }
 
     return { history: await saveSecurityScan(record) };
+  });
+  ipcMain.handle('groups:action', async (_event, action, id, value) => {
+    const group = groups.find(entry => entry.id === id);
+    if (action === 'list') return groups;
+    if (action === 'create') {
+      const name = typeof value === 'string' ? value.trim().slice(0, 100) : '';
+      if (!name) throw new Error('Enter a group name.');
+      groups.push({ id: randomUUID(), name, items: [] });
+    } else {
+      if (!group) throw new Error('Group not found.');
+      if (action === 'remove-group') groups = groups.filter(entry => entry.id !== id);
+      else if (action === 'rename-group') {
+        const name = typeof value === 'string' ? value.trim().slice(0, 100) : '';
+        if (!name) throw new Error('Enter a group name.');
+        group.name = name;
+      } else if (action === 'choose') {
+        if (value !== 'file' && value !== 'folder') throw new Error('Invalid item type.');
+        const result = await dialog.showOpenDialog(mainWindow, {
+          properties: value === 'folder' ? ['openDirectory'] : ['openFile', 'multiSelections']
+        });
+        if (result.canceled) return groups;
+        for (const location of result.filePaths) {
+          if (group.items.some(item => item.path === location)) continue;
+          const stats = await fs.stat(location);
+          group.items.push({ id: randomUUID(), path: location, name: path.basename(location) || location,
+            kind: stats.isDirectory() ? 'folder' : 'file', size: stats.isFile() ? stats.size : null });
+        }
+      } else {
+        const item = group.items.find(entry => entry.id === (action === 'rename-item' ? value?.id : value));
+        if (!item) throw new Error('Item not found.');
+        if (action === 'open') {
+          const error = await shell.openPath(item.path);
+          if (error) throw new Error(error);
+          return groups;
+        }
+        if (action === 'rename-item') {
+          const name = typeof value.name === 'string' ? value.name.trim().slice(0, 100) : '';
+          if (!name) throw new Error('Enter a name.');
+          item.name = name;
+        }
+        else if (action === 'remove') group.items = group.items.filter(entry => entry.id !== value);
+        else throw new Error('Unknown group action.');
+      }
+    }
+    await saveGroups();
+    return groups;
   });
   ipcMain.handle('pins:list', () => pins);
   ipcMain.handle('pins:choose', async (_event, kind) => {

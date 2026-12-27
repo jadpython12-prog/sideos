@@ -5,6 +5,9 @@ const content = document.querySelector('.workspace-content');
 const renameDialog = document.getElementById('rename-dialog');
 const newName = document.getElementById('new-name');
 let items = [];
+let groups = [];
+let currentGroup = null;
+let dialogMode = "rename";
 let selectedId = null;
 let requestNumber = 0;
 const pending = new Map();
@@ -63,12 +66,12 @@ function fileDetails(item) {
     video: ['mp4', 'mkv', 'mov', 'webm', 'avi', 'wmv'],
     app: ['exe', 'msi', 'app', 'dmg', 'apk']
   };
-  const kind = item.kind === 'folder' ? 'folder' :
+  const kind = item.kind === 'group' ? 'folder' : item.kind === 'folder' ? 'folder' :
     Object.keys(groups).find(group => groups[group].includes(extension)) || 'file';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   const unit = item.size ? Math.min(Math.floor(Math.log(item.size) / Math.log(1024)), units.length - 1) : 0;
-  const size = item.size === null ? '' : (item.size / 1024 ** unit).toFixed(unit ? 1 : 0) + ' ' + units[unit];
-  return { kind, meta: [size, item.kind === 'folder' ? 'Folder' : extension.toUpperCase() || 'File'].filter(Boolean).join(' · ') };
+  const size = item.size == null ? '' : (item.size / 1024 ** unit).toFixed(unit ? 1 : 0) + ' ' + units[unit];
+  return { kind, meta: item.kind === 'group' ? 'Group · ' + item.items.length + ' items' : [size, item.kind === 'folder' ? 'Folder' : extension.toUpperCase() || 'File'].filter(Boolean).join(' · ') };
 }
 
 function selectPin(id) {
@@ -84,18 +87,24 @@ function selectPin(id) {
 function renderItems() {
   content.replaceChildren();
   const query = search.value.trim().toLowerCase();
-  if (!items.length) {
+  const group = groups.find(entry => entry.id === currentGroup);
+  if (!group) currentGroup = null;
+  document.querySelector('.group-header').hidden = !group;
+  document.getElementById('group-title').textContent = group?.name || '';
+  document.getElementById('create-group').hidden = !!group;
+  const visibleItems = group ? group.items : [...groups.map(entry => ({ ...entry, kind: 'group' })), ...items];
+  if (!visibleItems.length) {
     const empty = document.createElement('p');
     empty.className = 'workspace-empty';
     empty.textContent = 'Workspace empty :(';
     content.append(empty);
   }
-  items.filter(item => item.name.toLowerCase().includes(query)).forEach(item => {
+  visibleItems.filter(item => item.name.toLowerCase().includes(query)).forEach(item => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'workspace-item';
     card.dataset.id = item.id;
-    card.title = item.path + ' (double-click to open)';
+    card.title = (item.path || item.name) + ' (double-click to open)';
     const details = fileDetails(item);
     const icon = document.createElement('span');
     icon.className = 'card-icon';
@@ -108,7 +117,12 @@ function renderItems() {
     meta.textContent = details.meta;
     card.append(icon, name, meta);
     card.addEventListener('click', () => selectPin(item.id));
-    const open = () => request('open', item.id).catch(error => showError(error.message));
+    const open = () => {
+      if (item.kind === 'group') {
+        currentGroup = item.id; selectedId = null; search.value = ''; renderItems();
+      } else if (group) groupAction('open', group.id, item.id);
+      else request('open', item.id).catch(error => showError(error.message));
+    };
     card.addEventListener('dblclick', open);
     card.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); open(); }
@@ -118,25 +132,58 @@ function renderItems() {
   selectPin(selectedId);
 }
 
-document.getElementById('upload-file').addEventListener('click', () => update('choose', 'file'));
-document.getElementById('upload-folder').addEventListener('click', () => update('choose', 'folder'));
+
+async function groupAction(action, id, value) {
+  try {
+    groups = await request('groups', action, id, value);
+    renderItems();
+  } catch (error) { showError(error.message); }
+}
+async function loadGroups() {
+  try { groups = await request('groups', 'list'); renderItems(); }
+  catch (error) { showError(error.message); }
+}
+document.getElementById('create-group').addEventListener('click', () => {
+  dialogMode = 'create'; newName.value = ''; renameDialog.showModal(); newName.focus();
+});
+document.getElementById('group-back').addEventListener('click', () => {
+  currentGroup = null; selectedId = null; search.value = ''; renderItems();
+});
+document.getElementById('upload-file').addEventListener('click', () =>
+  currentGroup ? groupAction('choose', currentGroup, 'file') : update('choose', 'file'));
+document.getElementById('upload-folder').addEventListener('click', () =>
+  currentGroup ? groupAction('choose', currentGroup, 'folder') : update('choose', 'folder'));
 removeButton.addEventListener('click', async () => {
   const id = selectedId;
-  selectedId = null;
-  await update('remove', id);
+  if (!id) return;
+  if (!currentGroup && groups.some(group => group.id === id)) {
+    if (!confirm('Remove this group and its pins? Original files will stay on your PC.')) return;
+    selectedId = null; await groupAction('remove-group', id);
+  } else {
+    selectedId = null;
+    if (currentGroup) await groupAction('remove', currentGroup, id);
+    else await update('remove', id);
+  }
 });
 renameButton.addEventListener('click', () => {
-  const item = items.find(entry => entry.id === selectedId);
+  const group = groups.find(entry => entry.id === selectedId);
+  const item = group || groups.find(entry => entry.id === currentGroup)?.items.find(entry => entry.id === selectedId)
+    || items.find(entry => entry.id === selectedId);
   if (!item) return;
-  newName.value = item.name;
-  renameDialog.showModal();
-  newName.select();
+  dialogMode = 'rename'; newName.value = item.name; renameDialog.showModal(); newName.select();
 });
 document.getElementById('cancel-rename').addEventListener('click', () => renameDialog.close());
 document.getElementById('rename-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (!newName.value.trim()) return;
+  const name = newName.value.trim();
+  if (!name) return;
   renameDialog.close();
-  update('rename', selectedId, newName.value.trim());
+  if (dialogMode === 'create') groupAction('create', null, name);
+  else if (currentGroup) groupAction('rename-item', currentGroup, { id: selectedId, name });
+  else if (groups.some(group => group.id === selectedId)) groupAction('rename-group', selectedId, name);
+  else update('rename', selectedId, name);
 });
 search.addEventListener('input', () => { selectedId = null; renderItems(); });
+window.addEventListener('message', event => {
+  if (event.source === window.parent && event.data?.type === 'workspace-ready') loadGroups();
+});
